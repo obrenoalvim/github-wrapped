@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://github.com/obrenoalvim/github-wrapped/sitemap.xml

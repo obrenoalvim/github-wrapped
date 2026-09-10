@@ -1,0 +1,23 @@
+# github-wrapped
+
+> A client-side "Spotify Wrapped"-style poster generator for GitHub profiles.
+> Enter a GitHub username, it fetches public data from the GitHub REST API
+> (and optionally the GraphQL API with a user-supplied token) and renders a
+> shareable year-in-review poster with Canvas2D — no backend, no data leaves
+> the browser except direct calls to api.github.com.
+
+## Docs
+
+- [README](https://github.com/obrenoalvim/github-wrapped/blob/main/README.md): setup, local dev, optional token flow
+- [Source](https://github.com/obrenoalvim/github-wrapped): full source, MIT licensed
+
+## Stack
+
+Vite + vanilla JavaScript, Canvas2D for poster rendering, zero runtime
+dependencies. No framework. Architecture pattern shared with
+[spoti-paper](https://github.com/obrenoalvim/spoti-paper) (a Spotify-wallpaper
+generator by the same author).
+
+## Optional
+
+- [LICENSE](https://github.com/obrenoalvim/github-wrapped/blob/main/LICENSE): MIT

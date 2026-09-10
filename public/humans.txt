@@ -1,0 +1,13 @@
+/* TEAM */
+Developer: Breno Alvim
+Site: https://github.com/obrenoalvim
+GitHub: https://github.com/obrenoalvim/github-wrapped
+
+/* THANKS */
+Design pattern inspired by spoti-paper.
+Poster data from the public GitHub REST/GraphQL API.
+
+/* SITE */
+Language: Portuguese (Brazil), English
+Framework: Vite (vanilla JS)
+Components: JavaScript, Canvas API
