@@ -23,7 +23,7 @@ Open `http://localhost:5173`, type a GitHub username, and click "generate". A la
 
 Without a token, the poster ships with public stats from the REST API (repos, stars, PRs, issues). To see the real contribution heatmap for the last year (which requires the GitHub GraphQL API), paste a Personal Access Token in the advanced field. It stays only in the tab's memory, never saved to disk, and is forwarded through a small proxy in `vite dev` itself (only exists in local development, not in the static production build).
 
-Create a token at [github.com/settings/tokens](https://github.com/settings/tokens): no special scope needed, the default read access is enough.
+Create a token at [github.com/settings/tokens](https://github.com/settings/tokens): no special scope needed, the default read access is enough. Skip it if you don't want to bother. The poster still works, just without the heatmap.
 
 ## Production build
 
@@ -65,7 +65,7 @@ Abre `http://localhost:5173`, digita um usuário do GitHub e clica em "gerar". T
 
 Sem token, o poster sai com estatísticas públicas via API REST (repos, estrelas, PRs, issues). Pra ver o heatmap real de contribuições do último ano (que exige a API GraphQL do GitHub), cola um Personal Access Token no campo avançado. Ele fica só na memória da aba, nunca é salvo em disco, e é repassado por um pequeno proxy do próprio `vite dev` (só existe em desenvolvimento local, não roda no build estático de produção).
 
-Criar um token em [github.com/settings/tokens](https://github.com/settings/tokens): não precisa de nenhum escopo especial, o padrão de leitura já basta.
+Criar um token em [github.com/settings/tokens](https://github.com/settings/tokens): não precisa de nenhum escopo especial, o padrão de leitura já basta. Sem saco de configurar? Deixa pra lá. O poster sai do mesmo jeito, só sem o heatmap.
 
 ### Build de produção
 
