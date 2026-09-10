@@ -9,6 +9,8 @@
       content="Gere um poster do seu ano no GitHub: linguagens, repositórios, estrelas e heatmap de contribuições. 100% local, nenhum dado sai do navegador."
     />
     <link rel="canonical" href="https://github.com/obrenoalvim/github-wrapped" />
+    <meta name="theme-color" content="#0a0a0d" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#128187;</text></svg>" />
 
     <meta property="og:type" content="website" />
@@ -38,6 +40,38 @@
         "url": "https://github.com/obrenoalvim/github-wrapped",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "author": { "@type": "Person", "name": "Breno Alvim", "url": "https://github.com/obrenoalvim" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "O que é o GitHub Wrapped?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Um gerador de poster no estilo Spotify Wrapped para perfis do GitHub. Ele lê dados públicos da API do GitHub (linguagens, repositórios, estrelas, PRs, issues e contribuições) e renderiza um poster compartilhável direto no navegador."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Meus dados saem do navegador?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Não. O app roda 100% no cliente e faz chamadas diretas à API pública do GitHub. Nenhum dado passa por um servidor de terceiros."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Preciso de um token do GitHub?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Não é obrigatório. Sem token, o poster usa estatísticas públicas da API REST. Um Personal Access Token opcional desbloqueia o heatmap real de contribuições do último ano."
+            }
+          }
+        ]
       }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
