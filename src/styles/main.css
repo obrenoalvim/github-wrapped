@@ -52,8 +52,10 @@ body {
 
 .masthead {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 10px;
+  row-gap: 10px;
   font-family: var(--mono);
   font-size: 14px;
   color: var(--text-dim);
