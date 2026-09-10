@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title id="metaTitle">GitHub Wrapped — seu ano em commits</title>
+    <meta
+      name="description"
+      content="Gere um poster do seu ano no GitHub: linguagens, repositórios, estrelas e heatmap de contribuições. 100% local, nenhum dado sai do navegador."
+    />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#128187;</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <div class="grain"></div>
+
+    <main class="shell">
+      <header class="masthead">
+        <span class="masthead__mark">□</span>
+        <span class="masthead__label">github-wrapped</span>
+        <span class="masthead__year" id="yearBadge">2026</span>
+      </header>
+
+      <section class="hero" id="heroSection">
+        <p class="hero__kicker">$ git log --all --author=<span id="kickerUser">você</span> --stat</p>
+        <h1 class="hero__title">
+          Seu ano<br />
+          em <em>commits</em>.
+        </h1>
+        <p class="hero__sub">
+          Cola seu usuário do GitHub e recebe um poster pra postar — linguagens, estrelas,
+          repositórios e o seu heatmap do ano. Tudo processado no seu navegador.
+        </p>
+
+        <form class="prompt" id="generateForm" autocomplete="off">
+          <div class="prompt__row">
+            <span class="prompt__glyph">github.com/</span>
+            <input
+              type="text"
+              id="usernameInput"
+              class="prompt__input"
+              placeholder="octocat"
+              required
+              spellcheck="false"
+            />
+            <button type="submit" class="prompt__btn" id="generateBtn">gerar →</button>
+          </div>
+
+          <details class="prompt__advanced">
+            <summary>token opcional (heatmap completo + contribuições privadas)</summary>
+            <input
+              type="password"
+              id="tokenInput"
+              class="prompt__token"
+              placeholder="ghp_••••••••••••••••••••••••••••••••••••"
+              autocomplete="off"
+            />
+            <p class="prompt__hint">
+              Fica só na memória da aba, nunca é salvo em disco. Sem token o poster sai com
+              estatísticas públicas (repos, stars, PRs, issues) — sem o heatmap real.
+              <span id="tokenModeHint"></span>
+            </p>
+          </details>
+        </form>
+
+        <p class="hero__error" id="errorMessage" role="alert"></p>
+      </section>
+
+      <section class="stage" id="stageSection" hidden>
+        <div class="stage__poster">
+          <canvas id="canvas" aria-label="Poster GitHub Wrapped"></canvas>
+          <div class="loading" id="loading" aria-hidden="true">
+            <span class="loading__glyph">◐</span>
+            <span id="loadingText">puxando commits…</span>
+          </div>
+        </div>
+
+        <div class="stage__controls">
+          <div class="orientation" role="group" aria-label="Orientação">
+            <button type="button" class="orientation__btn is-active" data-orientation="portrait">
+              retrato
+            </button>
+            <button type="button" class="orientation__btn" data-orientation="landscape">
+              paisagem
+            </button>
+          </div>
+          <button type="button" class="download" id="downloadBtn" disabled>
+            ↓ baixar PNG
+          </button>
+          <button type="button" class="again" id="againBtn">outro usuário</button>
+        </div>
+
+        <dl class="facts" id="factsPanel"></dl>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>feito com dados públicos da API do GitHub</span>
+      <a href="https://github.com/obrenoalvim/github-wrapped" target="_blank" rel="noopener">código-fonte</a>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
