@@ -123,7 +123,7 @@ export class CanvasRenderer {
     ctx.fillStyle = accent;
     ctx.font = `700 26px ${FONT_CONFIG.MONO}`;
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(`GITHUB WRAPPED — ${currentGitHubWrappedYear()}`, cfg.MARGIN_X, cfg.HEADER_Y);
+    ctx.fillText(`GITHUB WRAPPED / ${currentGitHubWrappedYear()}`, cfg.MARGIN_X, cfg.HEADER_Y);
 
     try {
       const img = await loadImage(data.user.avatar_url + '&s=200');
@@ -181,8 +181,8 @@ export class CanvasRenderer {
     const stats = [
       ['repositórios', compactNumber(data.repoCount)],
       ['estrelas recebidas', compactNumber(data.totalStars)],
-      ['pull requests', data.prCount != null ? compactNumber(data.prCount) : '—'],
-      ['issues abertas', data.issueCount != null ? compactNumber(data.issueCount) : '—'],
+      ['pull requests', data.prCount != null ? compactNumber(data.prCount) : 'N/D'],
+      ['issues abertas', data.issueCount != null ? compactNumber(data.issueCount) : 'N/D'],
     ];
 
     stats.forEach((stat, i) => {
@@ -213,7 +213,7 @@ export class CanvasRenderer {
     ctx.font = `600 30px ${FONT_CONFIG.SERIF}`;
     ctx.fillText('linguagens do ano', cfg.MARGIN_X, cfg.LANG_TITLE_Y);
 
-    const langs = (data.languages.length ? data.languages : [{ name: '—', pct: 1 }]).slice(
+    const langs = (data.languages.length ? data.languages : [{ name: 'N/D', pct: 1 }]).slice(
       0,
       cfg.LANG_MAX || 5
     );

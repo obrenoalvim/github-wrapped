@@ -3,8 +3,8 @@
 > A client-side "Spotify Wrapped"-style poster generator for GitHub profiles.
 > Enter a GitHub username, it fetches public data from the GitHub REST API
 > (and optionally the GraphQL API with a user-supplied token) and renders a
-> shareable year-in-review poster with Canvas2D — no backend, no data leaves
-> the browser except direct calls to api.github.com.
+> shareable year-in-review poster with Canvas2D. No backend, and no data
+> leaves the browser except direct calls to api.github.com.
 
 ## Docs
 

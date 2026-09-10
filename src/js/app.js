@@ -37,7 +37,7 @@ export class GitHubWrappedApp {
       const hint = document.getElementById('tokenModeHint');
       if (hint) {
         hint.textContent =
-          ' (o build estático não expõe o proxy do token — roda "npm run dev" pra usar essa opção.)';
+          ' (o build estático não expõe o proxy do token. Roda "npm run dev" pra usar essa opção.)';
       }
     }
   }
@@ -84,7 +84,7 @@ export class GitHubWrappedApp {
       ['repositórios públicos', compactNumber(d.repoCount)],
       ['forks', compactNumber(d.forkCount)],
       ['estrelas recebidas', compactNumber(d.totalStars)],
-      ['repo mais popular', d.topRepo ? d.topRepo.name : '—'],
+      ['repo mais popular', d.topRepo ? d.topRepo.name : 'nenhum'],
       ['pull requests', d.prCount != null ? compactNumber(d.prCount) : 'indisponível'],
       ['issues abertas', d.issueCount != null ? compactNumber(d.issueCount) : 'indisponível'],
     ]);
