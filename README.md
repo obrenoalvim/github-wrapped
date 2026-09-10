@@ -1,10 +1,12 @@
 # github-wrapped
 
+🇧🇷 [Leia em português abaixo](#-português)
+
+## About
+
 A "Spotify Wrapped" for your GitHub profile. Paste your username, get a poster with your year's languages, stars, repositories, PRs, issues, and contribution heatmap. Ready to download and post.
 
 100% client-side: data comes straight from the public GitHub API to your browser. Nothing passes through a third-party server, nothing is saved to disk.
-
-🇧🇷 [Leia em português abaixo](#-português)
 
 ![preview](./docs/preview.png)
 
@@ -38,11 +40,13 @@ Vite + plain JavaScript, Canvas2D for rendering the poster (portrait and landsca
 
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).
 
 ---
 
 ## 🇧🇷 Português
+
+### Sobre
 
 Um "Spotify Wrapped" pro seu GitHub. Cola seu usuário, recebe um poster com linguagens do ano, estrelas, repositórios, PRs, issues e o seu heatmap de contribuições. Pronto pra baixar e postar.
 
@@ -78,4 +82,4 @@ Vite + JavaScript puro, Canvas2D pra renderizar o poster (retrato e paisagem), s
 
 ### Licença
 
-MIT
+MIT, veja [LICENSE](LICENSE).
