@@ -2,6 +2,7 @@ import { fetchGitHubWrappedData, GitHubApiError } from './services/github-api.js
 import { CanvasRenderer } from './services/canvas-renderer.js';
 import { compactNumber } from './utils/format-utils.js';
 import { showLoading, showError, hideError, renderFacts, downloadPoster } from './utils/ui-utils.js';
+import { t, getLocale, setLocale } from './i18n/index.js';
 
 export class GitHubWrappedApp {
   constructor() {
@@ -21,6 +22,9 @@ export class GitHubWrappedApp {
   }
 
   init() {
+    document.documentElement.lang = getLocale() === 'pt' ? 'pt-BR' : 'en';
+    this.applyStaticI18n();
+
     this.form.addEventListener('submit', (e) => this.handleGenerate(e));
     this.downloadBtn.addEventListener('click', () => downloadPoster(this.data.user.login));
     this.againBtn.addEventListener('click', () => this.reset());
@@ -29,17 +33,56 @@ export class GitHubWrappedApp {
       btn.addEventListener('click', () => this.setOrientation(btn.dataset.orientation, btn));
     });
 
-    this.usernameInput.addEventListener('input', () => {
-      document.getElementById('kickerUser').textContent = this.usernameInput.value || 'você';
+    document.querySelectorAll('.lang-switch__btn').forEach((btn) => {
+      btn.addEventListener('click', () => setLocale(btn.dataset.lang));
     });
+
+    window.addEventListener('i18n:change', () => this.handleLocaleChange());
+
+    this.usernameInput.addEventListener('input', () => {
+      document.getElementById('kickerUser').textContent = this.usernameInput.value || t('kickerDefaultUser');
+    });
+  }
+
+  applyStaticI18n() {
+    const locale = getLocale();
+
+    document.querySelectorAll('.lang-switch__btn').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.lang === locale);
+    });
+
+    if (!this.usernameInput || !this.usernameInput.value) {
+      document.getElementById('kickerUser').textContent = t('kickerDefaultUser');
+    }
+    document.getElementById('heroTitle').innerHTML = t('heroTitleHTML');
+    document.getElementById('heroSub').textContent = t('heroSub');
+    document.getElementById('generateBtn').textContent = t('generateBtn');
+    document.getElementById('tokenSummary').textContent = t('tokenSummary');
+    document.getElementById('tokenHintMain').textContent = t('tokenHint');
+    document.getElementById('downloadBtn').textContent = t('downloadBtn');
+    if (this.downloadBtn) this.downloadBtn.textContent = t('downloadBtn');
+    document.getElementById('againBtn').textContent = t('againBtn');
+    document.getElementById('footerCredit').textContent = t('footerCredit');
+    document.getElementById('footerSourceLink').textContent = t('footerSource');
+
+    const orientationGroup = document.getElementById('orientationGroup');
+    orientationGroup.setAttribute('aria-label', t('orientationAriaLabel'));
+    document.querySelector('.orientation__btn[data-orientation="portrait"]').textContent =
+      t('orientationPortrait');
+    document.querySelector('.orientation__btn[data-orientation="landscape"]').textContent =
+      t('orientationLandscape');
 
     if (!import.meta.env.DEV) {
       const hint = document.getElementById('tokenModeHint');
-      if (hint) {
-        hint.textContent =
-          ' (o build estático não expõe o proxy do token. Roda "npm run dev" pra usar essa opção.)';
-      }
+      if (hint) hint.textContent = t('tokenHintStaticBuild');
     }
+
+    if (this.data) this.updateFacts();
+  }
+
+  async handleLocaleChange() {
+    this.applyStaticI18n();
+    if (this.data) await this.renderer.render(this.data, this.orientation);
   }
 
   async handleGenerate(e) {
@@ -50,19 +93,19 @@ export class GitHubWrappedApp {
     const token = this.tokenInput.value.trim();
     if (!username) return;
 
-    showLoading(true, 'puxando seus repositórios…');
+    showLoading(true, t('loadingRepos'));
     this.heroSection.hidden = true;
     this.stageSection.hidden = false;
     this.downloadBtn.disabled = true;
 
     try {
       this.data = await fetchGitHubWrappedData(username, token || undefined);
-      showLoading(true, 'montando o poster…');
+      showLoading(true, t('loadingPoster'));
       await this.renderer.render(this.data, this.orientation);
       this.updateFacts();
       this.downloadBtn.disabled = false;
     } catch (err) {
-      const message = err instanceof GitHubApiError ? err.message : 'Algo deu errado. Tenta de novo.';
+      const message = err instanceof GitHubApiError ? err.message : t('errorGeneric');
       showError(message);
       this.heroSection.hidden = false;
       this.stageSection.hidden = true;
@@ -81,12 +124,12 @@ export class GitHubWrappedApp {
   updateFacts() {
     const d = this.data;
     renderFacts([
-      ['repositórios públicos', compactNumber(d.repoCount)],
-      ['forks', compactNumber(d.forkCount)],
-      ['estrelas recebidas', compactNumber(d.totalStars)],
-      ['repo mais popular', d.topRepo ? d.topRepo.name : 'nenhum'],
-      ['pull requests', d.prCount != null ? compactNumber(d.prCount) : 'indisponível'],
-      ['issues abertas', d.issueCount != null ? compactNumber(d.issueCount) : 'indisponível'],
+      [t('factRepoCount'), compactNumber(d.repoCount)],
+      [t('factForkCount'), compactNumber(d.forkCount)],
+      [t('factTotalStars'), compactNumber(d.totalStars)],
+      [t('factTopRepo'), d.topRepo ? d.topRepo.name : t('factNone')],
+      [t('factPrCount'), d.prCount != null ? compactNumber(d.prCount) : t('factUnavailable')],
+      [t('factIssueCount'), d.issueCount != null ? compactNumber(d.issueCount) : t('factUnavailable')],
     ]);
   }
 

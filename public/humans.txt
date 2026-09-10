@@ -8,6 +8,6 @@ Design pattern inspired by spoti-paper.
 Poster data from the public GitHub REST/GraphQL API.
 
 /* SITE */
-Language: Portuguese (Brazil), English
+Language: English, Portuguese (Brazil)
 Framework: Vite (vanilla JS)
 Components: JavaScript, Canvas API

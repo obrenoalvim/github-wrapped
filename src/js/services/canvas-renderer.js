@@ -8,6 +8,7 @@ import {
 import { mixColor, hexToRgba } from '../utils/color-utils.js';
 import { compactNumber, currentGitHubWrappedYear } from '../utils/format-utils.js';
 import { LANGUAGE_COLORS } from '../data/language-colors.js';
+import { t } from '../i18n/index.js';
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -15,7 +16,7 @@ function loadImage(url) {
     img.crossOrigin = 'anonymous';
     img.referrerPolicy = 'no-referrer';
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('Falha ao carregar avatar.'));
+    img.onerror = () => reject(new Error(t('errorAvatarLoad')));
     img.src = url;
   });
 }
@@ -163,7 +164,7 @@ export class CanvasRenderer {
     const { ctx } = this;
     const commits = data.contributions?.total;
     const value = commits != null ? commits : data.repoCount + (data.prCount || 0) + (data.issueCount || 0);
-    const label = commits != null ? 'contribuições no último ano' : 'repos + PRs + issues';
+    const label = commits != null ? t('posterHeadlineContributions') : t('posterHeadlineFallback');
 
     ctx.fillStyle = accent;
     ctx.font = `800 ${cfg.HEADLINE_SIZE}px ${FONT_CONFIG.MONO}`;
@@ -178,11 +179,12 @@ export class CanvasRenderer {
   drawStatGrid(data, cfg, accent) {
     const { ctx } = this;
     const g = cfg.STAT_GRID;
+    const na = t('posterNA');
     const stats = [
-      ['repositórios', compactNumber(data.repoCount)],
-      ['estrelas recebidas', compactNumber(data.totalStars)],
-      ['pull requests', data.prCount != null ? compactNumber(data.prCount) : 'N/D'],
-      ['issues abertas', data.issueCount != null ? compactNumber(data.issueCount) : 'N/D'],
+      [t('posterStatRepos'), compactNumber(data.repoCount)],
+      [t('posterStatStars'), compactNumber(data.totalStars)],
+      [t('posterStatPRs'), data.prCount != null ? compactNumber(data.prCount) : na],
+      [t('posterStatIssues'), data.issueCount != null ? compactNumber(data.issueCount) : na],
     ];
 
     stats.forEach((stat, i) => {
@@ -211,9 +213,9 @@ export class CanvasRenderer {
     const { ctx } = this;
     ctx.fillStyle = COLOR_CONFIG.TEXT;
     ctx.font = `600 30px ${FONT_CONFIG.SERIF}`;
-    ctx.fillText('linguagens do ano', cfg.MARGIN_X, cfg.LANG_TITLE_Y);
+    ctx.fillText(t('posterLanguagesTitle'), cfg.MARGIN_X, cfg.LANG_TITLE_Y);
 
-    const langs = (data.languages.length ? data.languages : [{ name: 'N/D', pct: 1 }]).slice(
+    const langs = (data.languages.length ? data.languages : [{ name: t('posterNA'), pct: 1 }]).slice(
       0,
       cfg.LANG_MAX || 5
     );
@@ -262,7 +264,7 @@ export class CanvasRenderer {
     ctx.fillStyle = COLOR_CONFIG.TEXT;
     ctx.font = `600 26px ${FONT_CONFIG.SERIF}`;
     ctx.fillText(
-      days ? 'seu último ano' : 'conecte um token pra ver seu heatmap real',
+      days ? t('posterHeatmapReal') : t('posterHeatmapFake'),
       h.X,
       cfg.HEATMAP_TITLE_Y - 12
     );

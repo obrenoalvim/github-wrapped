@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.js';
+
 const API = 'https://api.github.com';
 
 class GitHubApiError extends Error {}
@@ -6,17 +8,15 @@ async function ghFetch(url, token) {
   const headers = { Accept: 'application/vnd.github+json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(url, { headers });
-  if (res.status === 404) throw new GitHubApiError('Usuário não encontrado no GitHub.');
+  if (res.status === 404) throw new GitHubApiError(t('errorUserNotFound'));
   if (res.status === 403) {
     const reset = res.headers.get('x-ratelimit-reset');
     const wait = reset ? Math.max(0, Math.ceil(reset - Date.now() / 1000)) : null;
     throw new GitHubApiError(
-      wait
-        ? `Limite de requisições da API do GitHub atingido. Tenta de novo em ~${Math.ceil(wait / 60)} min, ou cola um token pra aumentar o limite.`
-        : 'Limite de requisições da API do GitHub atingido. Cola um token pra aumentar o limite.'
+      wait ? t('errorRateLimitWait', Math.ceil(wait / 60)) : t('errorRateLimit')
     );
   }
-  if (!res.ok) throw new GitHubApiError(`Erro ao consultar a API do GitHub (${res.status}).`);
+  if (!res.ok) throw new GitHubApiError(t('errorApiStatus', res.status));
   return res.json();
 }
 
