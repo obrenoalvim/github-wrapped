@@ -1,7 +1,13 @@
 import { fetchGitHubWrappedData, GitHubApiError } from './services/github-api.js';
 import { CanvasRenderer } from './services/canvas-renderer.js';
-import { compactNumber } from './utils/format-utils.js';
-import { showLoading, showError, hideError, renderFacts, downloadPoster } from './utils/ui-utils.js';
+import { compactNumber, currentGitHubWrappedYear } from './utils/format-utils.js';
+import {
+  showLoading,
+  showError,
+  hideError,
+  renderFacts,
+  downloadPoster,
+} from './utils/ui-utils.js';
 import { t, getLocale, setLocale } from './i18n/index.js';
 
 export class GitHubWrappedApp {
@@ -23,10 +29,17 @@ export class GitHubWrappedApp {
 
   init() {
     document.documentElement.lang = getLocale() === 'pt' ? 'pt-BR' : 'en';
+    document.getElementById('yearBadge').textContent = currentGitHubWrappedYear();
     this.applyStaticI18n();
 
     this.form.addEventListener('submit', (e) => this.handleGenerate(e));
-    this.downloadBtn.addEventListener('click', () => downloadPoster(this.data.user.login));
+    this.downloadBtn.addEventListener('click', () => {
+      try {
+        downloadPoster(this.data.user.login);
+      } catch {
+        showError(t('errorDownloadFailed'));
+      }
+    });
     this.againBtn.addEventListener('click', () => this.reset());
 
     document.querySelectorAll('.orientation__btn').forEach((btn) => {
@@ -40,7 +53,8 @@ export class GitHubWrappedApp {
     window.addEventListener('i18n:change', () => this.handleLocaleChange());
 
     this.usernameInput.addEventListener('input', () => {
-      document.getElementById('kickerUser').textContent = this.usernameInput.value || t('kickerDefaultUser');
+      document.getElementById('kickerUser').textContent =
+        this.usernameInput.value || t('kickerDefaultUser');
     });
   }
 
@@ -129,7 +143,10 @@ export class GitHubWrappedApp {
       [t('factTotalStars'), compactNumber(d.totalStars)],
       [t('factTopRepo'), d.topRepo ? d.topRepo.name : t('factNone')],
       [t('factPrCount'), d.prCount != null ? compactNumber(d.prCount) : t('factUnavailable')],
-      [t('factIssueCount'), d.issueCount != null ? compactNumber(d.issueCount) : t('factUnavailable')],
+      [
+        t('factIssueCount'),
+        d.issueCount != null ? compactNumber(d.issueCount) : t('factUnavailable'),
+      ],
     ]);
   }
 

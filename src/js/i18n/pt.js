@@ -20,9 +20,11 @@ export default {
   errorUserNotFound: 'Usuário não encontrado no GitHub.',
   errorRateLimitWait: (mins) =>
     `Limite de requisições da API do GitHub atingido. Tenta de novo em ~${mins} min, ou cola um token pra aumentar o limite.`,
-  errorRateLimit: 'Limite de requisições da API do GitHub atingido. Cola um token pra aumentar o limite.',
+  errorRateLimit:
+    'Limite de requisições da API do GitHub atingido. Cola um token pra aumentar o limite.',
   errorApiStatus: (status) => `Erro ao consultar a API do GitHub (${status}).`,
   errorAvatarLoad: 'Falha ao carregar avatar.',
+  errorDownloadFailed: 'Não foi possível baixar o poster. Tenta de novo.',
   factRepoCount: 'repositórios públicos',
   factForkCount: 'forks',
   factTotalStars: 'estrelas recebidas',

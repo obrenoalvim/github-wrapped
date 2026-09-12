@@ -23,6 +23,7 @@ export default {
   errorRateLimit: 'GitHub API rate limit reached. Paste a token to raise the limit.',
   errorApiStatus: (status) => `Error querying the GitHub API (${status}).`,
   errorAvatarLoad: 'Failed to load avatar.',
+  errorDownloadFailed: 'Could not download the poster. Try again.',
   factRepoCount: 'public repositories',
   factForkCount: 'forks',
   factTotalStars: 'stars earned',
