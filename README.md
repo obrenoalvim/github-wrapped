@@ -1,6 +1,24 @@
-# github-wrapped
+<div align="center">
 
-🇧🇷 [Leia em português abaixo](#-português)
+<img src=".github/logo.svg" alt="GitHub Wrapped logo" width="120" height="120">
+
+# GitHub Wrapped
+
+**A "Spotify Wrapped" for your GitHub profile.**<br>
+Paste a username and get a poster with your year's languages, stars, repositories, PRs, issues and contribution heatmap. Ready to download and post.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/obrenoalvim/github-wrapped?style=flat&logo=github&color=39d353)](https://github.com/obrenoalvim/github-wrapped/stargazers)
+[![100% client-side](https://img.shields.io/badge/privacy-100%25_client--side-34d399)](#about)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](#stack)
+
+**English** · [Português](README.pt.md)
+
+[About](#about) · [Run it locally](#run-it-locally) · [Optional token](#optional-token-full-heatmap) · [Stack](#stack) · [FAQ](#faq)
+
+</div>
+
+---
 
 ## About
 
@@ -13,6 +31,8 @@ A "Spotify Wrapped" for your GitHub profile. Paste your username, get a poster w
 ## Run it locally
 
 ```bash
+git clone https://github.com/obrenoalvim/github-wrapped.git
+cd github-wrapped
 npm install
 npm run dev
 ```
@@ -38,48 +58,42 @@ The production build works without a server (`dist/` is static), but without the
 
 Vite + plain JavaScript, Canvas2D for rendering the poster (portrait and landscape), no framework, no runtime dependencies. Architecture inspired by [spoti-paper](https://github.com/obrenoalvim/spoti-paper).
 
+---
+
+## FAQ
+
+**Does it send my data to a server?**
+No. The data goes from the public GitHub API straight to your browser. Nothing passes through a third-party server and nothing is saved to disk.
+
+**Do I need a token?**
+No. Without a token you get public stats from the REST API: repos, stars, PRs and issues. A token only adds the contribution heatmap, and it stays in the tab's memory.
+
+**Why is there no heatmap in the production build?**
+The heatmap needs the GitHub GraphQL API, and the token goes through a small proxy that only exists in `vite dev`. The static build has no server for that.
+
+**Can I use it in Portuguese?**
+Yes. The header has an EN/PT toggle that switches the interface and the poster text, and it remembers your choice.
+
+## More poster generators by the same author
+
+- [**spoti-paper**](https://github.com/obrenoalvim/spoti-paper): wallpapers from your favorite Spotify tracks and albums.
+- [**claude-code-wrapped**](https://github.com/obrenoalvim/claude-code-wrapped): your Claude Code history as a shareable poster.
+- [**github-portfolio-generator**](https://github.com/obrenoalvim/github-portfolio-generator): turn any GitHub profile into a portfolio website.
+
+## Contributing
+
+Bug or idea? Open an issue or a PR. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
 
 ---
 
-## 🇧🇷 Português
+<div align="center">
 
-### Sobre
+If your poster came out well, a ⭐ helps other developers find it.
 
-Um "Spotify Wrapped" pro seu GitHub. Cola seu usuário, recebe um poster com linguagens do ano, estrelas, repositórios, PRs, issues e o seu heatmap de contribuições. Pronto pra baixar e postar.
+<sub>**Topics:** github · github-api · wrapped · year-in-review · poster-generator · github-stats · contribution-graph · canvas · vite · javascript</sub>
 
-100% client-side: os dados vêm direto da API pública do GitHub para o seu navegador. Nada passa por um servidor terceiro, nada é salvo em disco.
-
-### Rodando local
-
-```bash
-npm install
-npm run dev
-```
-
-Abre `http://localhost:5173`, digita um usuário do GitHub e clica em "gerar". Tem um seletor de idioma (EN/PT) no cabeçalho, que troca a interface e o texto do poster e lembra a escolha na próxima visita.
-
-### Token opcional (heatmap completo)
-
-Sem token, o poster sai com estatísticas públicas via API REST (repos, estrelas, PRs, issues). Pra ver o heatmap real de contribuições do último ano (que exige a API GraphQL do GitHub), cola um Personal Access Token no campo avançado. Ele fica só na memória da aba, nunca é salvo em disco, e é repassado por um pequeno proxy do próprio `vite dev` (só existe em desenvolvimento local, não roda no build estático de produção).
-
-Criar um token em [github.com/settings/tokens](https://github.com/settings/tokens): não precisa de nenhum escopo especial, o padrão de leitura já basta. Sem saco de configurar? Deixa pra lá. O poster sai do mesmo jeito, só sem o heatmap.
-
-### Build de produção
-
-```bash
-npm run build
-npm run preview
-```
-
-O build de produção funciona sem servidor (`dist/` é estático), mas sem o recurso de token/heatmap, que depende do proxy do dev server.
-
-### Stack
-
-Vite + JavaScript puro, Canvas2D pra renderizar o poster (retrato e paisagem), sem framework e sem dependências de runtime. Arquitetura inspirada no [spoti-paper](https://github.com/obrenoalvim/spoti-paper).
-
-### Licença
-
-MIT, veja [LICENSE](LICENSE).
+</div>
