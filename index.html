@@ -113,6 +113,7 @@
             <input
               type="text"
               id="usernameInput"
+              aria-label="GitHub username"
               class="prompt__input"
               placeholder="octocat"
               required
@@ -126,24 +127,25 @@
             <input
               type="password"
               id="tokenInput"
+              aria-label="GitHub token"
               class="prompt__token"
               placeholder="ghp_••••••••••••••••••••••••••••••••••••"
               autocomplete="off"
             />
             <p class="prompt__hint">
               <span id="tokenHintMain"></span>
-              <span id="tokenModeHint"></span>
             </p>
           </details>
         </form>
 
+        <p class="rate-notice" data-rate-notice hidden></p>
         <p class="hero__error" id="errorMessage" role="alert"></p>
       </section>
 
       <section class="stage" id="stageSection" hidden>
         <div class="stage__poster">
-          <canvas id="canvas" aria-label="GitHub Wrapped poster"></canvas>
-          <div class="loading" id="loading" aria-hidden="true">
+          <canvas id="canvas" role="img" aria-label="GitHub Wrapped poster"></canvas>
+          <div class="loading" id="loading" role="status" aria-hidden="true">
             <span class="loading__glyph">◐</span>
             <span id="loadingText">pulling commits…</span>
           </div>
@@ -151,10 +153,10 @@
 
         <div class="stage__controls">
           <div class="orientation" role="group" aria-label="Orientation" id="orientationGroup">
-            <button type="button" class="orientation__btn is-active" data-orientation="portrait">
+            <button type="button" class="orientation__btn is-active" aria-pressed="true" data-orientation="portrait">
               portrait
             </button>
-            <button type="button" class="orientation__btn" data-orientation="landscape">
+            <button type="button" class="orientation__btn" aria-pressed="false" data-orientation="landscape">
               landscape
             </button>
           </div>
@@ -163,6 +165,8 @@
           </button>
           <button type="button" class="again" id="againBtn">another user</button>
         </div>
+
+        <p class="rate-notice" data-rate-notice hidden></p>
 
         <dl class="facts" id="factsPanel"></dl>
       </section>

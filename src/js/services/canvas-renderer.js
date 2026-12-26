@@ -54,6 +54,13 @@ export class CanvasRenderer {
     this.canvas.width = size.WIDTH;
     this.canvas.height = size.HEIGHT;
 
+    await Promise.allSettled(
+      [
+        ...[400, 500, 700, 800].map((weight) => `${weight} 20px ${FONT_CONFIG.MONO}`),
+        ...[500, 600].map((weight) => `${weight} 20px ${FONT_CONFIG.SERIF}`),
+      ].map((font) => document.fonts.load(font))
+    );
+
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, size.WIDTH, size.HEIGHT);
@@ -153,7 +160,7 @@ export class CanvasRenderer {
     const nameX = cfg.USERNAME_X;
     ctx.fillStyle = COLOR_CONFIG.TEXT;
     ctx.font = `600 40px ${FONT_CONFIG.SERIF}`;
-    ctx.fillText(data.user.name || data.user.login, nameX, cfg.USERNAME_Y);
+    ctx.fillText(data.user.name || data.user.login, nameX, cfg.USERNAME_Y, size.WIDTH - nameX - cfg.MARGIN_X);
 
     ctx.fillStyle = COLOR_CONFIG.TEXT_DIM;
     ctx.font = `500 26px ${FONT_CONFIG.MONO}`;
@@ -230,7 +237,7 @@ export class CanvasRenderer {
 
       ctx.fillStyle = COLOR_CONFIG.TEXT;
       ctx.font = `500 24px ${FONT_CONFIG.MONO}`;
-      ctx.fillText(lang.name, cfg.MARGIN_X + 30, y);
+      ctx.fillText(lang.name, cfg.MARGIN_X + 30, y, cfg.LANG_BAR_X - cfg.MARGIN_X - 50);
 
       const barX = cfg.LANG_BAR_X;
       const barW = cfg.LANG_BAR_W;

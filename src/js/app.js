@@ -1,4 +1,4 @@
-import { fetchGitHubWrappedData, GitHubApiError } from './services/github-api.js';
+import { fetchGitHubWrappedData, getRateLimit, GitHubApiError } from './services/github-api.js';
 import { CanvasRenderer } from './services/canvas-renderer.js';
 import { compactNumber, currentGitHubWrappedYear } from './utils/format-utils.js';
 import {
@@ -15,6 +15,7 @@ export class GitHubWrappedApp {
     this.renderer = new CanvasRenderer('canvas');
     this.orientation = 'portrait';
     this.data = null;
+    this.usedToken = false;
 
     this.form = document.getElementById('generateForm');
     this.usernameInput = document.getElementById('usernameInput');
@@ -63,6 +64,7 @@ export class GitHubWrappedApp {
 
     document.querySelectorAll('.lang-switch__btn').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.lang === locale);
+      btn.setAttribute('aria-pressed', String(btn.dataset.lang === locale));
     });
 
     if (!this.usernameInput || !this.usernameInput.value) {
@@ -86,12 +88,21 @@ export class GitHubWrappedApp {
     document.querySelector('.orientation__btn[data-orientation="landscape"]').textContent =
       t('orientationLandscape');
 
-    if (!import.meta.env.DEV) {
-      const hint = document.getElementById('tokenModeHint');
-      if (hint) hint.textContent = t('tokenHintStaticBuild');
-    }
-
     if (this.data) this.updateFacts();
+    this.renderRateLimit();
+  }
+
+  renderRateLimit() {
+    const rate = getRateLimit();
+    let text = '';
+    if (rate && rate.remaining <= 15) {
+      text = t('rateLimitLeft', rate.remaining, rate.limit);
+      if (!this.usedToken) text += ` ${t('rateLimitTokenHint')}`;
+    }
+    document.querySelectorAll('[data-rate-notice]').forEach((el) => {
+      el.textContent = text;
+      el.hidden = !text;
+    });
   }
 
   async handleLocaleChange() {
@@ -111,6 +122,7 @@ export class GitHubWrappedApp {
     this.heroSection.hidden = true;
     this.stageSection.hidden = false;
     this.downloadBtn.disabled = true;
+    this.usedToken = Boolean(token);
 
     try {
       this.data = await fetchGitHubWrappedData(username, token || undefined);
@@ -125,13 +137,16 @@ export class GitHubWrappedApp {
       this.stageSection.hidden = true;
     } finally {
       showLoading(false);
+      this.renderRateLimit();
     }
   }
 
   async setOrientation(orientation, btn) {
     this.orientation = orientation;
-    document.querySelectorAll('.orientation__btn').forEach((b) => b.classList.remove('is-active'));
-    btn.classList.add('is-active');
+    document.querySelectorAll('.orientation__btn').forEach((b) => {
+      b.classList.toggle('is-active', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
     if (this.data) await this.renderer.render(this.data, this.orientation);
   }
 
