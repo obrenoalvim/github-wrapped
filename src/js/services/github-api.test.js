@@ -106,6 +106,16 @@ describe('fetchUser', () => {
     );
     await expect(fetchUser('offline-user')).rejects.toBeInstanceOf(GitHubApiError);
   });
+
+  it('keeps the translation key, so the message can follow the current language', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('Failed to fetch');
+      })
+    );
+    await expect(fetchUser('offline-user')).rejects.toMatchObject({ key: 'errorNetwork' });
+  });
 });
 
 describe('pickTopRepo', () => {

@@ -16,6 +16,8 @@ export class GitHubWrappedApp {
     this.orientation = 'portrait';
     this.data = null;
     this.usedToken = false;
+    this.requestId = 0;
+    this.error = null;
 
     this.form = document.getElementById('generateForm');
     this.usernameInput = document.getElementById('usernameInput');
@@ -38,7 +40,7 @@ export class GitHubWrappedApp {
       try {
         downloadPoster(this.data.user.login);
       } catch {
-        showError(t('errorDownloadFailed'));
+        this.setError('errorDownloadFailed');
       }
     });
     this.againBtn.addEventListener('click', () => this.reset());
@@ -105,18 +107,36 @@ export class GitHubWrappedApp {
     });
   }
 
+  setError(key, ...args) {
+    this.error = { key, args };
+    showError(t(key, ...args));
+  }
+
+  async renderPoster() {
+    this.downloadBtn.disabled = true;
+    const drawn = await this.renderer.render(this.data, this.orientation);
+    if (drawn) this.downloadBtn.disabled = false;
+  }
+
   async handleLocaleChange() {
     this.applyStaticI18n();
-    if (this.data) await this.renderer.render(this.data, this.orientation);
+    if (this.error) showError(t(this.error.key, ...this.error.args));
+    if (this.data) await this.renderPoster();
   }
 
   async handleGenerate(e) {
     e.preventDefault();
     hideError();
+    this.error = null;
 
     const username = this.usernameInput.value.trim().replace(/^@/, '');
     const token = this.tokenInput.value.trim();
     if (!username) return;
+
+    const requestId = ++this.requestId;
+    const isLatest = () => requestId === this.requestId;
+    this.data = null;
+    this.renderer.cancel();
 
     showLoading(true, t('loadingRepos'));
     this.heroSection.hidden = true;
@@ -125,19 +145,25 @@ export class GitHubWrappedApp {
     this.usedToken = Boolean(token);
 
     try {
-      this.data = await fetchGitHubWrappedData(username, token || undefined);
+      const data = await fetchGitHubWrappedData(username, token || undefined);
+      if (!isLatest()) return;
+      this.data = data;
       showLoading(true, t('loadingPoster'));
-      await this.renderer.render(this.data, this.orientation);
+      await this.renderPoster();
+      if (!isLatest()) return;
       this.updateFacts();
-      this.downloadBtn.disabled = false;
     } catch (err) {
-      const message = err instanceof GitHubApiError ? err.message : t('errorGeneric');
-      showError(message);
+      if (!isLatest()) return;
+      const { key, args } = err instanceof GitHubApiError ? err : { key: 'errorGeneric', args: [] };
+      this.data = null;
+      this.setError(key, ...args);
       this.heroSection.hidden = false;
       this.stageSection.hidden = true;
     } finally {
-      showLoading(false);
-      this.renderRateLimit();
+      if (isLatest()) {
+        showLoading(false);
+        this.renderRateLimit();
+      }
     }
   }
 
@@ -147,26 +173,34 @@ export class GitHubWrappedApp {
       b.classList.toggle('is-active', b === btn);
       b.setAttribute('aria-pressed', String(b === btn));
     });
-    if (this.data) await this.renderer.render(this.data, this.orientation);
+    if (this.data) await this.renderPoster();
   }
 
   updateFacts() {
     const d = this.data;
     renderFacts([
-      [t('factRepoCount'), compactNumber(d.repoCount)],
-      [t('factForkCount'), compactNumber(d.forkCount)],
-      [t('factTotalStars'), compactNumber(d.totalStars)],
+      [t('factRepoCount', d.repoCount), compactNumber(d.repoCount)],
+      [t('factForkCount', d.forkCount), compactNumber(d.forkCount)],
+      [t('factTotalStars', d.totalStars), compactNumber(d.totalStars)],
       [t('factTopRepo'), d.topRepo ? d.topRepo.name : t('factNone')],
-      [t('factPrCount'), d.prCount != null ? compactNumber(d.prCount) : t('factUnavailable')],
       [
-        t('factIssueCount'),
+        t('factPrCount', d.prCount),
+        d.prCount != null ? compactNumber(d.prCount) : t('factUnavailable'),
+      ],
+      [
+        t('factIssueCount', d.issueCount),
         d.issueCount != null ? compactNumber(d.issueCount) : t('factUnavailable'),
       ],
     ]);
   }
 
   reset() {
+    this.requestId++;
+    this.renderer.cancel();
     this.data = null;
+    this.error = null;
+    this.downloadBtn.disabled = true;
+    showLoading(false);
     this.heroSection.hidden = false;
     this.stageSection.hidden = true;
     hideError();

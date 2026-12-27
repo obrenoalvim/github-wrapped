@@ -4,7 +4,13 @@ const API = 'https://api.github.com';
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
 
-class GitHubApiError extends Error {}
+class GitHubApiError extends Error {
+  constructor(key, ...args) {
+    super(t(key, ...args));
+    this.key = key;
+    this.args = args;
+  }
+}
 
 let lastRateLimit = null;
 const cache = new Map();
@@ -20,23 +26,23 @@ async function ghFetch(url, token) {
   try {
     res = await fetch(url, { headers });
   } catch {
-    throw new GitHubApiError(t('errorNetwork'));
+    throw new GitHubApiError('errorNetwork');
   }
   const remaining = res.headers.get('x-ratelimit-remaining');
   const limit = res.headers.get('x-ratelimit-limit');
   if (!url.includes('/search/') && remaining !== null && limit !== null) {
     lastRateLimit = { remaining: Number(remaining), limit: Number(limit) };
   }
-  if (res.status === 404) throw new GitHubApiError(t('errorUserNotFound'));
-  if (res.status === 401) throw new GitHubApiError(t('errorBadToken'));
+  if (res.status === 404) throw new GitHubApiError('errorUserNotFound');
+  if (res.status === 401) throw new GitHubApiError('errorBadToken');
   if (res.status === 403 || res.status === 429) {
     const reset = res.headers.get('x-ratelimit-reset');
     const wait = reset ? Math.max(0, Math.ceil(reset - Date.now() / 1000)) : null;
-    throw new GitHubApiError(
-      wait ? t('errorRateLimitWait', Math.ceil(wait / 60)) : t('errorRateLimit')
-    );
+    throw wait
+      ? new GitHubApiError('errorRateLimitWait', Math.ceil(wait / 60))
+      : new GitHubApiError('errorRateLimit');
   }
-  if (!res.ok) throw new GitHubApiError(t('errorApiStatus', res.status));
+  if (!res.ok) throw new GitHubApiError('errorApiStatus', res.status);
   return res.json();
 }
 
