@@ -46,13 +46,28 @@ export class CanvasRenderer {
   constructor(canvasId) {
     this.canvas = document.getElementById(canvasId);
     this.ctx = this.canvas.getContext('2d');
+    this.renderId = 0;
+  }
+
+  cancel() {
+    this.renderId++;
   }
 
   async render(data, orientation) {
+    const renderId = ++this.renderId;
     const size = orientation === 'landscape' ? LANDSCAPE_SIZE : PORTRAIT_SIZE;
     const cfg = LAYOUT[orientation];
     this.canvas.width = size.WIDTH;
     this.canvas.height = size.HEIGHT;
+
+    await Promise.allSettled(
+      [
+        ...[400, 500, 700, 800].map((weight) => `${weight} 20px ${FONT_CONFIG.MONO}`),
+        ...[500, 600].map((weight) => `${weight} 20px ${FONT_CONFIG.SERIF}`),
+      ].map((font) => document.fonts.load(font))
+    );
+    const avatar = await loadImage(data.user.avatar_url + '&s=200').catch(() => null);
+    if (renderId !== this.renderId) return false;
 
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -65,12 +80,13 @@ export class CanvasRenderer {
 
     this.drawBackground(size, accent);
     this.drawPerforation(size, orientation);
-    await this.drawHeader(data, cfg, accent, size);
+    this.drawHeader(data, cfg, accent, size, avatar);
     this.drawHeadline(data, cfg, accent);
     this.drawStatGrid(data, cfg, accent);
     this.drawLanguages(data, cfg, accent);
     this.drawHeatmap(data, cfg, accent);
     this.drawFooter(data, cfg, size);
+    return true;
   }
 
   drawBackground(size, accent) {
@@ -116,7 +132,7 @@ export class CanvasRenderer {
     ctx.setLineDash([]);
   }
 
-  async drawHeader(data, cfg, accent, size) {
+  drawHeader(data, cfg, accent, size, avatar) {
     const { ctx } = this;
     const { AVATAR } = cfg;
 
@@ -126,8 +142,7 @@ export class CanvasRenderer {
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(`GITHUB WRAPPED / ${currentGitHubWrappedYear()}`, cfg.MARGIN_X, cfg.HEADER_Y);
 
-    try {
-      const img = await loadImage(data.user.avatar_url + '&s=200');
+    if (avatar) {
       ctx.save();
       ctx.beginPath();
       ctx.arc(
@@ -141,9 +156,9 @@ export class CanvasRenderer {
       ctx.lineWidth = 5;
       ctx.stroke();
       ctx.clip();
-      ctx.drawImage(img, AVATAR.X, AVATAR.Y, AVATAR.SIZE, AVATAR.SIZE);
+      ctx.drawImage(avatar, AVATAR.X, AVATAR.Y, AVATAR.SIZE, AVATAR.SIZE);
       ctx.restore();
-    } catch {
+    } else {
       ctx.fillStyle = mixColor(COLOR_CONFIG.BACKGROUND_ALT, accent, 0.4);
       ctx.beginPath();
       ctx.arc(AVATAR.X + AVATAR.SIZE / 2, AVATAR.Y + AVATAR.SIZE / 2, AVATAR.SIZE / 2, 0, Math.PI * 2);
@@ -153,18 +168,18 @@ export class CanvasRenderer {
     const nameX = cfg.USERNAME_X;
     ctx.fillStyle = COLOR_CONFIG.TEXT;
     ctx.font = `600 40px ${FONT_CONFIG.SERIF}`;
-    ctx.fillText(data.user.name || data.user.login, nameX, cfg.USERNAME_Y);
+    ctx.fillText(data.user.name || data.user.login, nameX, cfg.USERNAME_Y, size.WIDTH - nameX - cfg.MARGIN_X);
 
     ctx.fillStyle = COLOR_CONFIG.TEXT_DIM;
     ctx.font = `500 26px ${FONT_CONFIG.MONO}`;
-    ctx.fillText(`@${data.user.login}`, nameX, cfg.HANDLE_Y);
+    ctx.fillText(`@${data.user.login}`, nameX, cfg.HANDLE_Y, size.WIDTH - nameX - cfg.MARGIN_X);
   }
 
   drawHeadline(data, cfg, accent) {
     const { ctx } = this;
     const commits = data.contributions?.total;
     const value = commits != null ? commits : data.repoCount + (data.prCount || 0) + (data.issueCount || 0);
-    const label = commits != null ? t('posterHeadlineContributions') : t('posterHeadlineFallback');
+    const label = commits != null ? t('posterHeadlineContributions', commits) : t('posterHeadlineFallback');
 
     ctx.fillStyle = accent;
     ctx.font = `800 ${cfg.HEADLINE_SIZE}px ${FONT_CONFIG.MONO}`;
@@ -181,10 +196,13 @@ export class CanvasRenderer {
     const g = cfg.STAT_GRID;
     const na = t('posterNA');
     const stats = [
-      [t('posterStatRepos'), compactNumber(data.repoCount)],
-      [t('posterStatStars'), compactNumber(data.totalStars)],
-      [t('posterStatPRs'), data.prCount != null ? compactNumber(data.prCount) : na],
-      [t('posterStatIssues'), data.issueCount != null ? compactNumber(data.issueCount) : na],
+      [t('posterStatRepos', data.repoCount), compactNumber(data.repoCount)],
+      [t('posterStatStars', data.totalStars), compactNumber(data.totalStars)],
+      [t('posterStatPRs', data.prCount), data.prCount != null ? compactNumber(data.prCount) : na],
+      [
+        t('posterStatIssues', data.issueCount),
+        data.issueCount != null ? compactNumber(data.issueCount) : na,
+      ],
     ];
 
     stats.forEach((stat, i) => {
@@ -230,7 +248,7 @@ export class CanvasRenderer {
 
       ctx.fillStyle = COLOR_CONFIG.TEXT;
       ctx.font = `500 24px ${FONT_CONFIG.MONO}`;
-      ctx.fillText(lang.name, cfg.MARGIN_X + 30, y);
+      ctx.fillText(lang.name, cfg.MARGIN_X + 30, y, cfg.LANG_BAR_X - cfg.MARGIN_X - 50);
 
       const barX = cfg.LANG_BAR_X;
       const barW = cfg.LANG_BAR_W;
@@ -299,10 +317,17 @@ export class CanvasRenderer {
     ctx.fillStyle = COLOR_CONFIG.TEXT_DIM;
     ctx.font = `500 22px ${FONT_CONFIG.MONO}`;
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(`github.com/${data.user.login}`, cfg.MARGIN_X, cfg.FOOTER_Y);
+    const brand = 'github-wrapped';
+    const brandW = ctx.measureText(brand).width;
+    ctx.fillText(
+      `github.com/${data.user.login}`,
+      cfg.MARGIN_X,
+      cfg.FOOTER_Y,
+      size.WIDTH - 2 * cfg.MARGIN_X - brandW - 24
+    );
 
     ctx.textAlign = 'right';
-    ctx.fillText('github-wrapped', size.WIDTH - cfg.MARGIN_X, cfg.FOOTER_Y);
+    ctx.fillText(brand, size.WIDTH - cfg.MARGIN_X, cfg.FOOTER_Y);
     ctx.textAlign = 'left';
   }
 }

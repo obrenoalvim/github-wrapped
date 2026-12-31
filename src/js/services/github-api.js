@@ -2,21 +2,47 @@ import { t } from '../i18n/index.js';
 
 const API = 'https://api.github.com';
 
-class GitHubApiError extends Error {}
+const CACHE_TTL_MS = 10 * 60 * 1000;
+
+class GitHubApiError extends Error {
+  constructor(key, ...args) {
+    super(t(key, ...args));
+    this.key = key;
+    this.args = args;
+  }
+}
+
+let lastRateLimit = null;
+const cache = new Map();
+
+export function getRateLimit() {
+  return lastRateLimit;
+}
 
 async function ghFetch(url, token) {
   const headers = { Accept: 'application/vnd.github+json' };
   if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(url, { headers });
-  if (res.status === 404) throw new GitHubApiError(t('errorUserNotFound'));
-  if (res.status === 403) {
+  let res;
+  try {
+    res = await fetch(url, { headers });
+  } catch {
+    throw new GitHubApiError('errorNetwork');
+  }
+  const remaining = res.headers.get('x-ratelimit-remaining');
+  const limit = res.headers.get('x-ratelimit-limit');
+  if (!url.includes('/search/') && remaining !== null && limit !== null) {
+    lastRateLimit = { remaining: Number(remaining), limit: Number(limit) };
+  }
+  if (res.status === 404) throw new GitHubApiError('errorUserNotFound');
+  if (res.status === 401) throw new GitHubApiError('errorBadToken');
+  if (res.status === 403 || res.status === 429) {
     const reset = res.headers.get('x-ratelimit-reset');
     const wait = reset ? Math.max(0, Math.ceil(reset - Date.now() / 1000)) : null;
-    throw new GitHubApiError(
-      wait ? t('errorRateLimitWait', Math.ceil(wait / 60)) : t('errorRateLimit')
-    );
+    throw wait
+      ? new GitHubApiError('errorRateLimitWait', Math.ceil(wait / 60))
+      : new GitHubApiError('errorRateLimit');
   }
-  if (!res.ok) throw new GitHubApiError(t('errorApiStatus', res.status));
+  if (!res.ok) throw new GitHubApiError('errorApiStatus', res.status);
   return res.json();
 }
 
@@ -76,17 +102,16 @@ const CONTRIBUTIONS_QUERY = `
 `;
 
 export async function fetchContributions(username, token) {
-  if (!token || !import.meta.env.DEV) return null; // proxy only exists in `vite dev`
+  if (!token) return null;
   const to = new Date();
   const from = new Date(to);
   from.setFullYear(from.getFullYear() - 1);
 
   try {
-    const res = await fetch('/api/graphql', {
+    const res = await fetch(`${API}/graphql`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        token,
         query: CONTRIBUTIONS_QUERY,
         variables: { login: username, from: from.toISOString(), to: to.toISOString() },
       }),
@@ -102,7 +127,14 @@ export async function fetchContributions(username, token) {
   }
 }
 
-export async function fetchGitHubWrappedData(username, token) {
+export function pickTopRepo(repos) {
+  return repos.reduce(
+    (best, r) => ((r.stargazers_count || 0) > (best?.stargazers_count ?? -1) ? r : best),
+    null
+  );
+}
+
+async function loadGitHubWrappedData(username, token) {
   const user = await fetchUser(username, token);
   const repos = await fetchAllRepos(username, token);
 
@@ -113,10 +145,7 @@ export async function fetchGitHubWrappedData(username, token) {
   ]);
 
   const totalStars = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
-  const topRepo = repos.reduce(
-    (best, r) => ((r.stargazers_count || 0) > (best?.stargazers_count || -1) ? r : best),
-    null
-  );
+  const topRepo = pickTopRepo(repos);
 
   return {
     user,
@@ -129,6 +158,17 @@ export async function fetchGitHubWrappedData(username, token) {
     languages: aggregateLanguages(repos),
     contributions,
   };
+}
+
+export async function fetchGitHubWrappedData(username, token) {
+  const key = `${username.toLowerCase()}|${token ? 'token' : 'anon'}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.data;
+  const data = await loadGitHubWrappedData(username, token);
+  const failed =
+    data.prCount === null || data.issueCount === null || (token && data.contributions === null);
+  if (!failed) cache.set(key, { at: Date.now(), data });
+  return data;
 }
 
 export { GitHubApiError };

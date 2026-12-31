@@ -41,9 +41,11 @@ Open `http://localhost:5173`, type a GitHub username, and click "generate". A la
 
 ## Optional token (full heatmap)
 
-Without a token, the poster ships with public stats from the REST API (repos, stars, PRs, issues). To see the real contribution heatmap for the last year (which requires the GitHub GraphQL API), paste a Personal Access Token in the advanced field. It stays only in the tab's memory, never saved to disk, and is forwarded through a small proxy in `vite dev` itself (only exists in local development, not in the static production build).
+Without a token, the poster ships with public stats from the REST API (repos, stars, PRs, issues). To see the real contribution heatmap for the last year (which requires the GitHub GraphQL API), paste a Personal Access Token in the advanced field. It stays only in the tab's memory, never saved to disk, and goes straight from your browser to GitHub.
 
 Create a token at [github.com/settings/tokens](https://github.com/settings/tokens): no special scope needed, the default read access is enough. Skip it if you don't want to bother. The poster still works, just without the heatmap.
+
+Without a token, GitHub allows 60 requests per hour, and a token raises that to 5,000. When 15 requests or fewer are left, the form shows how many remain. Only complete results are cached, for 10 minutes, so repeating a search that fully succeeded for the same user does not spend requests.
 
 ## Production build
 
@@ -52,7 +54,7 @@ npm run build
 npm run preview
 ```
 
-The production build works without a server (`dist/` is static), but without the token/heatmap feature, which depends on the dev server's proxy.
+The production build works without a server: `dist/` is static, token and heatmap included.
 
 ## Stack
 
@@ -67,9 +69,6 @@ No. The data goes from the public GitHub API straight to your browser. Nothing p
 
 **Do I need a token?**
 No. Without a token you get public stats from the REST API: repos, stars, PRs and issues. A token only adds the contribution heatmap, and it stays in the tab's memory.
-
-**Why is there no heatmap in the production build?**
-The heatmap needs the GitHub GraphQL API, and the token goes through a small proxy that only exists in `vite dev`. The static build has no server for that.
 
 **Can I use it in Portuguese?**
 Yes. The header has an EN/PT toggle that switches the interface and the poster text, and it remembers your choice.

@@ -41,9 +41,11 @@ Abre `http://localhost:5173`, digita um usuário do GitHub e clica em "gerar". T
 
 ## Token opcional (heatmap completo)
 
-Sem token, o poster sai com estatísticas públicas via API REST (repos, estrelas, PRs, issues). Pra ver o heatmap real de contribuições do último ano (que exige a API GraphQL do GitHub), cola um Personal Access Token no campo avançado. Ele fica só na memória da aba, nunca é salvo em disco, e é repassado por um pequeno proxy do próprio `vite dev` (só existe em desenvolvimento local, não roda no build estático de produção).
+Sem token, o poster sai com estatísticas públicas via API REST (repos, estrelas, PRs, issues). Pra ver o heatmap real de contribuições do último ano (que exige a API GraphQL do GitHub), cola um Personal Access Token no campo avançado. Ele fica só na memória da aba, nunca é salvo em disco, e vai direto do seu navegador para o GitHub.
 
 Criar um token em [github.com/settings/tokens](https://github.com/settings/tokens): não precisa de nenhum escopo especial, o padrão de leitura já basta. Sem saco de configurar? Deixa pra lá. O poster sai do mesmo jeito, só sem o heatmap.
+
+Sem token, o GitHub libera 60 requisições por hora, e um token sobe esse limite para 5.000. Quando restam 15 ou menos, o formulário mostra quantas sobraram. Só resultados completos ficam em cache, por 10 minutos, então repetir uma busca do mesmo usuário que deu certo por inteiro não gasta requisições.
 
 ## Build de produção
 
@@ -52,7 +54,7 @@ npm run build
 npm run preview
 ```
 
-O build de produção funciona sem servidor (`dist/` é estático), mas sem o recurso de token/heatmap, que depende do proxy do dev server.
+O build de produção funciona sem servidor: `dist/` é estático, com token e heatmap incluídos.
 
 ## Stack
 
@@ -67,9 +69,6 @@ Não. Os dados vão da API pública do GitHub direto para o seu navegador. Nada 
 
 **Preciso de token?**
 Não. Sem token você recebe estatísticas públicas da API REST: repos, estrelas, PRs e issues. O token só adiciona o heatmap de contribuições, e fica na memória da aba.
-
-**Por que não tem heatmap no build de produção?**
-O heatmap exige a API GraphQL do GitHub, e o token passa por um pequeno proxy que só existe no `vite dev`. O build estático não tem servidor pra isso.
 
 **Dá pra usar em português?**
 Dá. O cabeçalho tem um seletor EN/PT que troca a interface e o texto do poster, e lembra a sua escolha.

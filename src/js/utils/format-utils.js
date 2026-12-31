@@ -1,7 +1,16 @@
+const TIERS = [
+  [1_000_000_000, 'B'],
+  [1_000_000, 'M'],
+  [1_000, 'k'],
+];
+
 export function compactNumber(n) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
-  return String(n);
+  const tier = TIERS.find(([size]) => n >= size);
+  if (!tier) return String(n);
+  const [size, suffix] = tier;
+  const value = Math.round((n / size) * 10) / 10;
+  if (value >= 1000 && size < 1_000_000_000) return compactNumber(size * 1000);
+  return `${value}${suffix}`;
 }
 
 export function currentGitHubWrappedYear() {
