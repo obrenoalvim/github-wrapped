@@ -25,3 +25,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The first poster waits for its fonts instead of being drawn with a fallback font.
 - Long names and long language names no longer run past the edge or over the bars.
 - Fields, the poster and the selected orientation are announced by screen readers.
+- The poster and the page badge show the year the data covers, so from January to June they show the previous year.
