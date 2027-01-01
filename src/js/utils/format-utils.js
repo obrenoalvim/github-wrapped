@@ -13,6 +13,6 @@ export function compactNumber(n) {
   return `${value}${suffix}`;
 }
 
-export function currentGitHubWrappedYear() {
-  return new Date().getFullYear();
+export function currentGitHubWrappedYear(now = new Date()) {
+  return now.getMonth() < 6 ? now.getFullYear() - 1 : now.getFullYear();
 }
